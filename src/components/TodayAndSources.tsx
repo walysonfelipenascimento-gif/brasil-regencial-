@@ -20,6 +20,8 @@ const revoltProfiles = [
 ];
 
 const references = [
+  { label:'MapBiomas — Relatório Anual do Desmatamento 2025', detail:'Dados publicados em maio de 2026: 984.794 hectares desmatados em 2025; redução de 20,6% frente a 2024. É um dado nacional contemporâneo, não uma consequência direta atribuível à Regência.', url:'https://brasil.mapbiomas.org/desmatamento-no-brasil-fica-abaixo-de-1-milhao-de-hectares-em-2025/', kind:'Impacto ambiental atual' },
+
   { label:'Senado Federal — Abdicação de Dom Pedro I e início da Regência', detail:'Contexto político e formação do governo provisório em 1831.', url:'https://senado.leg.br/senado/hotsites/HistSF/Abdicacao-de-DPedro-I.html', kind:'Fonte institucional' },
   { label:'Senado Federal — O fim do Primeiro Reinado e o período regencial', detail:'Episódio histórico sobre a abdicação, o Ato Adicional e a Regência Una.', url:'https://senado.leg.br/radio/1/senado-200-anos-a-historia-passa-por-aqui/2024/03/25/episodio-5-o-fim-do-primeiro-reinado-e-o-periodo-regencial', kind:'Pesquisa histórica' },
   { label:'Senado Federal — Lei de 12 de agosto de 1834 (Ato Adicional)', detail:'Texto legal original que reformou a Constituição do Império.', url:'https://legis.senado.leg.br/norma/540832/publicacao/15633035', kind:'Documento primário' },
@@ -44,6 +46,18 @@ export default function TodayAndSources() {
   const satelliteUrl = 'https://maps.google.com/maps?q=' + encodeURIComponent(selected.coordinates) + '&t=k&z=12&output=embed';
   return <section className="todayResearch" id="territorio-hoje">
     <div className="sectionHead"><div><span className="sectionKicker">ONTEM E HOJE · LEITURA DO TERRITÓRIO</span><h2>Os lugares da Regência vistos do presente</h2><p className="sectionDescription">Explore cidades ligadas aos acontecimentos e observe como o território se apresenta atualmente.</p></div><span className="researchStamp"><Satellite size={14}/> SATÉLITE</span></div>
+    <div className="presentMetrics">
+      <div className="metricIntro"><span className="sectionKicker">BRASIL CONTEMPORÂNEO · DADOS PUBLICADOS EM 2026</span><h3>O território continua mudando</h3><p>Indicadores recentes ajudam a discutir desafios atuais. Eles não devem ser confundidos com efeitos diretos dos acontecimentos de 1831–1840.</p></div>
+      <article><strong>984.794 ha</strong><span>de vegetação nativa desmatados no Brasil em 2025, segundo o RAD2025 do MapBiomas.</span></article>
+      <article><strong>−20,6%</strong><span>de área desmatada em 2025 em comparação com 2024, embora a perda continue expressiva.</span></article>
+      <article><strong>+145%</strong><span>de aumento, entre 1985 e 2024, da urbanização em áreas próximas à drenagem natural, indicador de possível vulnerabilidade a enchentes.</span></article>
+      <article><strong>2,5 vezes</strong><span>de crescimento das áreas urbanizadas brasileiras entre 1985 e 2024, de acordo com o MapBiomas.</span></article>
+      <small className="metricSource">Fontes: MapBiomas RAD2025 (publicado em 27/05/2026) e mapeamento de áreas urbanizadas (1985–2024). Consulte os relatórios na biblioteca abaixo.</small>
+    </div>
+    <div className="societyContext">
+      <div><span className="sectionKicker">ALÉM DA POLÍTICA</span><h3>Sociedade, economia e vida cotidiana</h3><p>O Brasil regencial era uma sociedade escravista e profundamente desigual. A economia variava entre regiões: açúcar e algodão no Nordeste, charque e pecuária no Sul, mineração em áreas de Minas Gerais e expansão cafeeira no Sudeste. Essas atividades envolviam relações de trabalho muito diferentes, mas a escravidão continuava estruturando grande parte da economia.</p></div>
+      <div className="societyFacts"><article><b>Lei de 7 de novembro de 1831</b><p>Proibiu a entrada de africanos escravizados pelo tráfico transatlântico, mas foi amplamente descumprida. O tráfico ilegal continuou por muitos anos.</p></article><article><b>Quem tinha direitos políticos?</b><p>A participação eleitoral era restrita por critérios constitucionais, censitários e de gênero. Pessoas escravizadas não tinham cidadania política; mulheres também não votavam.</p></article></div>
+    </div>
     <div className="revoltResearch">
       <div className="sectionHead"><div><span className="sectionKicker">CONFLITOS E PROJETOS EM DISPUTA</span><h2>As revoltas não foram todas iguais</h2><p className="sectionDescription">Compare participantes, reivindicações e desfechos — sem reduzir cada movimento a uma única causa.</p></div></div>
       <div className="revoltGrid">{revoltProfiles.map((revolt,index)=><article className="revoltCard" key={revolt.name}><span>{String(index+1).padStart(2,'0')} · {revolt.years}</span><h3>{revolt.name}</h3><small>{revolt.place}</small><p><b>Quem participou:</b> {revolt.people}</p><p><b>Contexto e causas:</b> {revolt.causes}</p><p><b>Desfecho:</b> {revolt.outcome}</p></article>)}</div>
