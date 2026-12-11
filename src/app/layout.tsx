@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import 'leaflet/dist/leaflet.css';
 import './atlas-google-maps.css';
+import './home-editorial.css';
 import './museum-redesign.css';
 
 export const metadata: Metadata = {
