@@ -11,11 +11,23 @@ const places = [
   { id:'laguna', city:'Laguna', state:'Santa Catarina', event:'República Juliana (1839), ligada à Revolução Farroupilha', coordinates:'Laguna, Santa Catarina, Brasil', note:'Laguna foi proclamada República Juliana em 1839. O centro histórico, a lagoa e o litoral permitem discutir patrimônio, paisagem costeira e mudanças na ocupação do território.', focus:'Patrimônio cultural, lagoas, litoral e transformação da ocupação urbana.', earth:'https://earth.google.com/web/search/Laguna,+SC,+Brasil' }
 ];
 
+const revoltProfiles = [
+  { name:'Cabanagem', years:'1835–1840', place:'Grão-Pará', people:'Grupos populares diversos, incluindo indígenas, mestiços, negros livres e escravizados; lideranças como Félix Malcher, Francisco Vinagre e Eduardo Angelim.', causes:'Desigualdade, pobreza, disputas pelo poder provincial e insatisfação com a ordem política após a Independência.', outcome:'Os cabanos chegaram ao poder em Belém; a repressão imperial foi violenta e a província sofreu enorme perda populacional.' },
+  { name:'Revolta dos Malês', years:'1835', place:'Salvador, Bahia', people:'Africanos muçulmanos, em sua maioria nagôs/iorubás, escravizados e libertos; não representavam todos os africanos da cidade.', causes:'Resistência à escravidão, à violência e às restrições impostas à vida religiosa e social.', outcome:'O levante foi reprimido; seguiram-se punições, deportações e maior vigilância sobre a população africana.' },
+  { name:'Revolução Farroupilha', years:'1835–1845', place:'São Pedro do Rio Grande do Sul', people:'Estancieiros, militares e outros setores; Bento Gonçalves foi uma liderança central. A participação e os interesses não eram iguais para todos.', causes:'Disputas fiscais e políticas, insatisfação de setores ligados à produção do charque e tensões com o governo imperial.', outcome:'Proclamou-se a República Rio-Grandense em 1836. O conflito ultrapassou a Regência e terminou em 1845, por acordo.' },
+  { name:'Sabinada', years:'1837–1838', place:'Salvador, Bahia', people:'Setores militares, profissionais liberais e grupos urbanos; Francisco Sabino foi uma das principais lideranças.', causes:'Oposição ao governo regencial e defesa de uma república baiana provisória até a maioridade de Pedro II.', outcome:'A experiência republicana foi derrotada por forças imperiais em 1838; a repressão atingiu também a população da cidade.' },
+  { name:'Balaiada', years:'1838–1841', place:'Maranhão e áreas do Piauí', people:'Vaqueiros, artesãos, pessoas pobres, escravizados e quilombolas; entre as lideranças estavam Raimundo Gomes, Manuel Francisco dos Anjos Ferreira e Cosme Bento.', causes:'Conflitos entre facções locais, pobreza, recrutamento forçado e tensões sociais e raciais.', outcome:'Foi reprimida em 1841 por forças comandadas por Luís Alves de Lima e Silva; o movimento revela a diversidade das reivindicações populares.' }
+];
+
 const references = [
   { label:'Senado Federal — Abdicação de Dom Pedro I e início da Regência', detail:'Contexto político e formação do governo provisório em 1831.', url:'https://senado.leg.br/senado/hotsites/HistSF/Abdicacao-de-DPedro-I.html', kind:'Fonte institucional' },
   { label:'Senado Federal — O fim do Primeiro Reinado e o período regencial', detail:'Episódio histórico sobre a abdicação, o Ato Adicional e a Regência Una.', url:'https://senado.leg.br/radio/1/senado-200-anos-a-historia-passa-por-aqui/2024/03/25/episodio-5-o-fim-do-primeiro-reinado-e-o-periodo-regencial', kind:'Pesquisa histórica' },
   { label:'Senado Federal — Lei de 12 de agosto de 1834 (Ato Adicional)', detail:'Texto legal original que reformou a Constituição do Império.', url:'https://legis.senado.leg.br/norma/540832/publicacao/15633035', kind:'Documento primário' },
   { label:'Senado Federal — Lei Feijó e o tráfico de africanos escravizados', detail:'Contexto da lei de 7 de novembro de 1831 e seus limites de aplicação.', url:'https://www12.senado.leg.br/noticias/especiais/arquivo-s/marinha-britanica-forcou-brasil-a-acabar-com-trafico-negreiro', kind:'História legislativa' },
+  { label:'Arquivo Nacional — Cabanagem: a revolução das classes ínfimas', detail:'Texto de divulgação histórica sobre a participação popular na Cabanagem.', url:'https://www.gov.br/arquivonacional/pt-br/sites_eventos/sites-tematicos-1/brasil-oitocentista/temas-oitocentistas/cabanagem-a-revolucao-das-201cclasses-infimas201d', kind:'Arquivo público' },
+  { label:'Universidade Federal Fluminense — Revolta dos Malês', detail:'Base de pesquisa histórica sobre o levante de 1835 em Salvador.', url:'https://www.historia.uff.br/impressoesrebeldes/revolta/revolta-dos-males/', kind:'Pesquisa universitária' },
+  { label:'Universidade de São Paulo — Revolução Farroupilha', detail:'Contextualização acadêmica do início do conflito em 1835.', url:'https://www.fflch.usp.br/38089', kind:'Pesquisa universitária' },
+  { label:'Histórias e memórias da Balaiada — pesquisa acadêmica', detail:'Estudo sobre a Balaiada e a resistência camponesa no Maranhão.', url:'https://repository.essex.ac.uk/34310/1/517%20-%20Historias%20e%20memorias%20da%20Balaiada.pdf', kind:'Pesquisa acadêmica' },
   { label:'Fundação Biblioteca Nacional — História do Brazil de 1831 a 1840', detail:'Obra de época catalogada em acervo público; deve ser lida criticamente como fonte do século XIX.', url:'https://cpbn.bn.gov.br/planor/handle/20.500.12156.6/54870?show=full', kind:'Fonte histórica' },
   { label:'Instituto Moreira Salles — cartas de Martius e Eschwege', detail:'Cartografia histórica de 1831 para comparar a representação do território.', url:'https://acervos.ims.com.br/', kind:'Acervo cartográfico' },
   { label:'Stanford University Libraries — cartas provinciais de Schlieben', detail:'Mapas impressos de 1826; úteis como referência anterior à Regência, com limitações de escala e georreferenciamento.', url:'https://purl.stanford.edu/jp189rv3526', kind:'Acervo cartográfico' },
@@ -30,8 +42,22 @@ export default function TodayAndSources() {
   const [selected,setSelected] = useState(places[0]);
   const [showSatellite,setShowSatellite] = useState(false);
   const satelliteUrl = 'https://maps.google.com/maps?q=' + encodeURIComponent(selected.coordinates) + '&t=k&z=12&output=embed';
-  return <section className="todayResearch">
+  return <section className="todayResearch" id="territorio-hoje">
     <div className="sectionHead"><div><span className="sectionKicker">ONTEM E HOJE · LEITURA DO TERRITÓRIO</span><h2>Os lugares da Regência vistos do presente</h2><p className="sectionDescription">Explore cidades ligadas aos acontecimentos e observe como o território se apresenta atualmente.</p></div><span className="researchStamp"><Satellite size={14}/> SATÉLITE</span></div>
+    <div className="revoltResearch">
+      <div className="sectionHead"><div><span className="sectionKicker">CONFLITOS E PROJETOS EM DISPUTA</span><h2>As revoltas não foram todas iguais</h2><p className="sectionDescription">Compare participantes, reivindicações e desfechos — sem reduzir cada movimento a uma única causa.</p></div></div>
+      <div className="revoltGrid">{revoltProfiles.map((revolt,index)=><article className="revoltCard" key={revolt.name}><span>{String(index+1).padStart(2,'0')} · {revolt.years}</span><h3>{revolt.name}</h3><small>{revolt.place}</small><p><b>Quem participou:</b> {revolt.people}</p><p><b>Contexto e causas:</b> {revolt.causes}</p><p><b>Desfecho:</b> {revolt.outcome}</p></article>)}</div>
+    </div>
+    <div className="governanceStrip">
+      <span className="sectionKicker">QUEM EXERCEU A REGÊNCIA?</span>
+      <div className="governanceGrid">
+        <article><b>Regência Trina Provisória</b><small>abril–junho de 1831</small><p>Francisco de Lima e Silva, Nicolau Pereira de Campos Vergueiro e José Joaquim Carneiro de Campos.</p></article>
+        <article><b>Regência Trina Permanente</b><small>1831–1835</small><p>Francisco de Lima e Silva, José da Costa Carvalho e João Bráulio Muniz.</p></article>
+        <article><b>Regência Una — Feijó</b><small>1835–1837</small><p>Diogo Antônio Feijó, eleito em 1835; renunciou em setembro de 1837.</p></article>
+        <article><b>Regência Una — Araújo Lima</b><small>1837–1840</small><p>Pedro de Araújo Lima assumiu interinamente e foi eleito regente uno em 1838.</p></article>
+      </div>
+      <p className="methodNote">Observação: as datas resumem as fases políticas. A Regência Trina Provisória foi escolhida logo após a abdicação; a Permanente sucedeu-a em julho de 1831. O Ato Adicional de 1834 estabeleceu a Regência Una eletiva.</p>
+    </div>
     <div className="todayLayout">
       <div className="placePicker" role="tablist" aria-label="Selecionar cidade histórica">
         {places.map(place=><button key={place.id} role="tab" aria-selected={selected.id===place.id} className={selected.id===place.id?'placeTab placeTab--active':'placeTab'} onClick={()=>{setSelected(place);setShowSatellite(false);}}><MapPin size={15}/><span><b>{place.city}</b><small>{place.state}</small></span></button>)}
