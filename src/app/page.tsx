@@ -71,6 +71,8 @@ export default function Home() {
       <article className="factCard"><span>04 / REVOLTAS</span><h3>As revoltas tinham motivos diferentes.</h3><p>Não existiu uma única causa: conflitos reuniam disputas locais, questões econômicas, desigualdade, escravidão e projetos políticos distintos.</p></article>
       <article className="factCard"><span>05 / TEMPO</span><h3>Nem toda revolta terminou em 1840.</h3><p>A Farroupilha continuou até 1845 e a Balaiada até 1841. O fim da Regência não encerrou todos os conflitos.</p></article>
       <article className="factCard"><span>06 / DESFECHO</span><h3>A Maioridade foi antecipada.</h3><p>Pedro de Alcântara tinha 14 anos quando foi declarado maior em julho de 1840. A decisão foi uma articulação política para encerrar a Regência.</p></article>
+      <article className="factCard"><span>07 / LEGISLAÇÃO</span><h3>Uma lei proibiu o tráfico em 1831.</h3><p>A Lei Feijó proibiu a entrada de africanos escravizados, mas foi amplamente descumprida. O tráfico ilegal continuou por muitos anos.</p></article>
+      <article className="factCard"><span>08 / FARROUPILHA</span><h3>O movimento durou dez anos.</h3><p>A Revolução Farroupilha começou na Regência, mas só terminou em 1845. A participação de Lanceiros Negros e a questão da liberdade revelam contradições do movimento.</p></article>
     </div>
   </section>
   <section className="judgementSection">
