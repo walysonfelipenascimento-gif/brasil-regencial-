@@ -1,4 +1,6 @@
-export default function HistoricalContext() {
+import { ArrowRight } from 'lucide-react';
+
+export default function HistoricalContext({ onOpenTimeline }: { onOpenTimeline: () => void }) {
  return <div className="historicalContextPage">
   <section className="regencyStory">
     <div className="sectionHead"><div><span className="sectionKicker">ENTENDA O PERÍODO</span><h2>Como o Brasil chegou à Regência?</h2></div><span className="storyPeriod">1831 — 1840</span></div>
@@ -30,7 +32,7 @@ export default function HistoricalContext() {
       <article><span className="judgementTag judgementTag--warning">LIMITES</span><h3>Instabilidade e conflitos</h3><p>As disputas entre grupos políticos, a fragilidade do governo central e as tensões regionais dificultaram a construção de consensos.</p></article>
       <article><span className="judgementTag judgementTag--critical">CONTRADIÇÕES</span><h3>Liberdade desigual</h3><p>Enquanto se discutia a organização do Estado, a escravidão permanecia e a participação política era restrita. Muitas reivindicações populares foram reprimidas.</p></article>
     </div>
-    <button className="textLink" onClick={()=>setActive('Linha do tempo')}>Investigar os acontecimentos na cronologia <ArrowRight size={15}/></button>
+    <button className="textLink" onClick={onOpenTimeline}>Investigar os acontecimentos na cronologia <ArrowRight size={15}/></button>
   </section>
 
  </div>;
