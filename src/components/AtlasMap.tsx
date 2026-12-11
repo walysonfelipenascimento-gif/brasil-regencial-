@@ -6,6 +6,7 @@ import type { HistoricalBoundaryCollection } from '@/data/historicalBoundaries';
 export type AtlasEvent = {
   year: number;
   endYear?: number;
+  dateLabel?: string;
   title: string;
   place: string;
   category: string;
@@ -49,12 +50,28 @@ export default function AtlasMap({ events, year, layers, boundaries }: Props) {
         maxBoundsViscosity: 0.75
       }).setView([-14.5, -52], 4);
 
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      const openStreetMapTiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         subdomains: 'abc',
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>',
         crossOrigin: true
-      }).addTo(leafletMap);
+      });
+      const cartoTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        subdomains: 'abcd',
+        maxZoom: 20,
+        attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+        crossOrigin: true
+      });
+      let fallbackActivated = false;
+      openStreetMapTiles.on('tileerror', () => {
+        if (fallbackActivated || !leafletMap) return;
+        fallbackActivated = true;
+        leafletMap.removeLayer(openStreetMapTiles);
+        cartoTiles.addTo(leafletMap);
+        setTileWarning(true);
+      });
+      cartoTiles.on('tileload', () => setTileWarning(false));
+      openStreetMapTiles.addTo(leafletMap);
 
       L.control.zoom({ position: 'topright' }).addTo(leafletMap);
       L.control.scale({ position: 'bottomleft', imperial: false, metric: true }).addTo(leafletMap);
@@ -119,7 +136,7 @@ export default function AtlasMap({ events, year, layers, boundaries }: Props) {
             const active = typeof event.endYear === 'number' && event.year <= year && event.endYear >= year;
             const status = active ? 'Em curso no ano selecionado' : event.year < year ? 'Registro anterior' : 'Acontecimento do ano';
             return '<article class="atlasPopupEvent">' +
-              '<small>' + escapeHtml(event.endYear ? event.year + '–' + event.endYear : String(event.year)) + ' · ' + escapeHtml(event.category) + '</small>' +
+              '<small>' + escapeHtml(event.dateLabel ?? (event.endYear ? event.year + '–' + event.endYear : String(event.year))) + ' · ' + escapeHtml(event.category) + '</small>' +
               '<h3>' + escapeHtml(event.title) + '</h3>' +
               '<p class="atlasPopupPlace">' + escapeHtml(event.place) + '</p>' +
               '<p>' + escapeHtml(event.text ?? 'Registro histórico em catálogo.') + '</p>' +
