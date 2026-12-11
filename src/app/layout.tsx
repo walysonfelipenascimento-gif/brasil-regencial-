@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import './museum-redesign.css';
 
 export const metadata: Metadata = {
-  title: 'Brasil Regencial — Um território, muitas histórias',
-  description: 'Uma experiência digital para explorar o Brasil entre 1831 e 1840, com contexto histórico e transparência de fontes.',
+  title: 'Brasil Regencial — Museu Digital Interativo',
+  description: 'Atravesse a década de 1831 a 1840: explore revoltas, personagens, documentos, mapas e transformações do Brasil.',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
