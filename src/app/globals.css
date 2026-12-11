@@ -158,3 +158,29 @@
 @media(max-width:1050px){.atlasLayoutModern{grid-template-columns:minmax(0,1fr) 285px}.atlasLayoutModern .mapCanvas{min-height:560px}}
 @media(max-width:760px){.atlasLayoutModern{grid-template-columns:1fr}.atlasLayoutModern .mapCanvas{min-height:470px}.atlasControlPanel{display:grid;grid-template-columns:1fr 1fr;gap:15px}.atlasPanelIntro,.atlasEventGroup{grid-column:1/-1}.atlasResearchGrid{grid-template-columns:1fr}.atlasWorkbenchSection{padding:17px}.atlasWorkbenchSection .selectedSheet{grid-template-columns:1fr}}
 @media(max-width:520px){.atlasControlPanel{display:block}.atlasControlGroup{margin-top:14px}.atlasResearchCard{padding:16px}.provinceGrid{grid-template-columns:1fr 1fr}.atlasWorkbenchIntro h2{font-size:25px}}
+
+
+/* Home editorial: narrativa, curiosidades e leitura crítica do Período Regencial */
+.regencyStory,.didYouKnow,.judgementSection{padding:52px 7%;border-top:1px solid var(--line)}
+.storyPeriod,.factStamp{font-size:9px;letter-spacing:1.5px;color:var(--gold);border:1px solid rgba(201,169,107,.35);padding:9px 12px;white-space:nowrap;align-self:center}
+.storyGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:24px}
+.storyCard{min-height:235px;padding:22px 18px;background:linear-gradient(150deg,#182632,#121d27);border:1px solid var(--line);position:relative;overflow:hidden}
+.storyCard:after{content:"";position:absolute;width:110px;height:110px;border:1px solid rgba(201,169,107,.13);border-radius:50%;right:-48px;bottom:-52px}
+.storyCard--start{border-top:2px solid #c9a96b}.storyCard--end{border-top:2px solid #8ba99b}
+.storyNumber,.factCard>span{font-size:9px;letter-spacing:1.5px;color:var(--gold)}
+.storyCard h3,.judgementGrid h3{font:500 21px/1.2 'Playfair Display',serif;color:var(--cream);margin:17px 0 10px}
+.storyCard p,.factCard p,.judgementGrid p{font-size:11px;line-height:1.75;color:#aeb8c0;margin:0}
+.sectionDescription{font-size:12px;color:var(--muted);margin:8px 0 0}
+.factGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+.factCard{padding:21px 20px 23px;background:#14212b;border:1px solid var(--line);min-height:175px;position:relative}
+.factCard:before{content:"✦";position:absolute;right:17px;top:13px;color:rgba(201,169,107,.45);font-size:17px}
+.factCard h3{font:500 19px/1.25 'Playfair Display',serif;margin:14px 22px 9px 0;color:#eee4d2}
+.judgementSection{background:linear-gradient(180deg,rgba(201,169,107,.045),transparent)}
+.judgementIntro{max-width:720px;color:#b5bec5;font-size:13px;line-height:1.8;margin:15px 0 23px}
+.judgementGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:23px}
+.judgementGrid article{padding:22px 20px;background:rgba(18,30,41,.85);border:1px solid var(--line)}
+.judgementTag{display:inline-block;font-size:8px;letter-spacing:1.4px;padding:6px 8px;border:1px solid currentColor}
+.judgementTag--positive{color:#9fc5a9}.judgementTag--warning{color:#d9b77c}.judgementTag--critical{color:#d69a87}
+.judgementGrid h3{margin-top:15px}
+@media(max-width:1050px){.storyGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.factGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.regencyStory,.didYouKnow,.judgementSection{padding:38px 25px}.storyGrid,.factGrid,.judgementGrid{grid-template-columns:1fr}.storyCard{min-height:0}.storyPeriod,.factStamp{display:none}.factCard{min-height:0}.judgementGrid article{padding:19px}}
