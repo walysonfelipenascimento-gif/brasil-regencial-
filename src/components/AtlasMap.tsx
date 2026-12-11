@@ -1,9 +1,7 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import maplibregl from 'maplibre-gl';
-import { getHistoricalBoundariesForYear, type HistoricalBoundaryCollection } from '@/data/historicalBoundaries';
-import 'maplibre-gl/dist/maplibre-gl.css';
+import { useEffect, useRef, useState } from 'react';
+import type { HistoricalBoundaryCollection } from '@/data/historicalBoundaries';
 
 export type AtlasEvent = {
   year: number;
@@ -17,195 +15,141 @@ export type AtlasEvent = {
 
 type Props = { events: AtlasEvent[]; year: number; layers: string[]; boundaries: HistoricalBoundaryCollection };
 
-const escapeHtml = (value: string) =>
-  value.replace(/[&<>"']/g, character => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
-  })[character] ?? character);
+const escapeHtml = (value: string) => value.replace(/[&<>"']/g, character => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+})[character] ?? character);
 
 export default function AtlasMap({ events, year, layers, boundaries }: Props) {
   const host = useRef<HTMLDivElement>(null);
-  const map = useRef<maplibregl.Map | null>(null);
-  const markers = useRef<maplibregl.Marker[]>([]);
+  const mapRef = useRef<import('leaflet').Map | null>(null);
+  const markerLayerRef = useRef<import('leaflet').LayerGroup | null>(null);
+  const boundaryLayerRef = useRef<import('leaflet').GeoJSON | null>(null);
+  const [tileWarning, setTileWarning] = useState(false);
 
   useEffect(() => {
-    if (!host.current || map.current) return;
+    let disposed = false;
+    let resizeObserver: ResizeObserver | undefined;
+    let leafletMap: import('leaflet').Map | undefined;
 
-    const instance = new maplibregl.Map({
-      container: host.current,
-      center: [-52, -13],
-      zoom: 3.25,
-      minZoom: 2.5,
-      maxZoom: 9,
-      maxBounds: [[-82, -40], [-30, 15]],
-      attributionControl: {},
-      style: {
-        version: 8,
-        sources: {
-          osm: {
-            type: 'raster',
-            tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
-            tileSize: 256,
-            attribution: '© OpenStreetMap contributors'
-          }
-        },
-        layers: [{
-          id: 'osm-raster',
-          type: 'raster',
-          source: 'osm',
-          paint: {
-            'raster-saturation': -0.65,
-            'raster-contrast': 0.12,
-            'raster-brightness-max': 0.82
-          }
-        }]
-      }
-    });
+    const initialize = async () => {
+      if (!host.current || mapRef.current) return;
+      const L = (await import('leaflet')).default;
+      if (disposed || !host.current) return;
 
-    instance.addControl(new maplibregl.NavigationControl({ showCompass: true }), 'top-right');
-    instance.on('load', () => {
-      if (instance.getSource('historical-boundaries')) return;
-      instance.addSource('historical-boundaries', {
-        type: 'geojson',
-        data: { type: 'FeatureCollection', features: [] }
-      });
-      instance.addLayer({
-        id: 'historical-boundaries-fill',
-        type: 'fill',
-        source: 'historical-boundaries',
-        paint: { 'fill-color': '#65b9d8', 'fill-opacity': 0.12 }
-      });
-      instance.addLayer({
-        id: 'historical-boundaries-line',
-        type: 'line',
-        source: 'historical-boundaries',
-        paint: { 'line-color': '#8bd9f2', 'line-width': 2, 'line-opacity': 0.95 }
-      });
-    });
-    map.current = instance;
+      leafletMap = L.map(host.current, {
+        zoomControl: false,
+        scrollWheelZoom: true,
+        doubleClickZoom: true,
+        boxZoom: true,
+        keyboard: true,
+        preferCanvas: true,
+        minZoom: 3,
+        maxZoom: 12,
+        maxBounds: [[-40, -76], [8, -32]],
+        maxBoundsViscosity: 0.75
+      }).setView([-14.5, -52], 4);
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        subdomains: 'abc',
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>',
+        crossOrigin: true
+      }).addTo(leafletMap);
+
+      L.control.zoom({ position: 'topright' }).addTo(leafletMap);
+      L.control.scale({ position: 'bottomleft', imperial: false, metric: true }).addTo(leafletMap);
+
+      markerLayerRef.current = L.layerGroup().addTo(leafletMap);
+      boundaryLayerRef.current = L.geoJSON(undefined, {
+        style: { color: '#2f91bb', weight: 2, opacity: 0.9, fillColor: '#42a9d5', fillOpacity: 0.12 }
+      }).addTo(leafletMap);
+      mapRef.current = leafletMap;
+
+      leafletMap.on('tileerror', () => setTileWarning(true));
+      leafletMap.on('tileload', () => setTileWarning(false));
+      resizeObserver = new ResizeObserver(() => leafletMap?.invalidateSize({ pan: false }));
+      resizeObserver.observe(host.current);
+      requestAnimationFrame(() => leafletMap?.invalidateSize({ pan: false }));
+    };
+
+    initialize().catch(() => setTileWarning(true));
 
     return () => {
-      markers.current.forEach(marker => marker.remove());
-      markers.current = [];
-      instance.remove();
-      map.current = null;
+      disposed = true;
+      resizeObserver?.disconnect();
+      leafletMap?.remove();
+      mapRef.current = null;
+      markerLayerRef.current = null;
+      boundaryLayerRef.current = null;
     };
   }, []);
 
   useEffect(() => {
-    const instance = map.current;
-    if (!instance) return;
+    let cancelled = false;
+    const update = async () => {
+      const L = (await import('leaflet')).default;
+      if (cancelled || !markerLayerRef.current || !mapRef.current) return;
+      markerLayerRef.current.clearLayers();
 
-    const updateHistoricalBoundaries = () => {
-      const source = instance.getSource('historical-boundaries') as maplibregl.GeoJSONSource | undefined;
-      if (!source) return;
-      const features = getHistoricalBoundariesForYear(boundaries, year).features;
-      source.setData({ type: 'FeatureCollection', features } as never);
+      const filtered = events.filter(event => event.year <= year && layers.includes(event.category));
+      const grouped = new Map<string, AtlasEvent[]>();
+      filtered.forEach(event => {
+        const key = event.coordinates.join(',');
+        const group = grouped.get(key) ?? [];
+        group.push(event);
+        grouped.set(key, group);
+      });
+
+      grouped.forEach(group => {
+        const [longitude, latitude] = group[0].coordinates;
+        const hasRevolt = group.some(event => event.category === 'Revoltas');
+        const ongoing = group.some(event => typeof event.endYear === 'number' && event.year <= year && event.endYear >= year);
+        const icon = L.divIcon({
+          className: 'atlasLeafletMarkerShell',
+          html: '<span class="atlasLeafletMarker ' + (hasRevolt ? 'is-revolt' : 'is-politics') + (ongoing ? ' is-ongoing' : '') + '">' +
+            (group.length > 1 ? '<b>' + group.length + '</b>' : '') + '</span>',
+          iconSize: group.length > 1 ? [38, 38] : [28, 28],
+          iconAnchor: group.length > 1 ? [19, 19] : [14, 14]
+        });
+
+        const content = group
+          .slice()
+          .sort((a, b) => a.year - b.year || a.title.localeCompare(b.title, 'pt-BR'))
+          .map(event => {
+            const active = typeof event.endYear === 'number' && event.year <= year && event.endYear >= year;
+            const status = active ? 'Em curso no ano selecionado' : event.year < year ? 'Registro anterior' : 'Acontecimento do ano';
+            return '<article class="atlasPopupEvent">' +
+              '<small>' + escapeHtml(event.endYear ? event.year + '–' + event.endYear : String(event.year)) + ' · ' + escapeHtml(event.category) + '</small>' +
+              '<h3>' + escapeHtml(event.title) + '</h3>' +
+              '<p class="atlasPopupPlace">' + escapeHtml(event.place) + '</p>' +
+              '<p>' + escapeHtml(event.text ?? 'Registro histórico em catálogo.') + '</p>' +
+              '<span>' + status + '</span>' +
+              '</article>';
+          }).join('<div class="atlasPopupDivider"></div>');
+
+        L.marker([latitude, longitude], { icon, keyboard: true, title: group.map(event => event.title).join(' · ') })
+          .bindPopup('<div class="atlasPopup">' + content +
+            '<small class="atlasPopupNote">Localização aproximada para orientação. O marcador não representa fronteira nem extensão territorial.</small></div>',
+            { maxWidth: 360, minWidth: 220, maxHeight: 360, closeButton: true, autoPan: true })
+          .addTo(markerLayerRef.current!);
+      });
     };
-
-    if (instance.isStyleLoaded()) updateHistoricalBoundaries();
-    else instance.once('load', updateHistoricalBoundaries);
-  }, [boundaries, year]);
+    update().catch(() => setTileWarning(true));
+    return () => { cancelled = true; };
+  }, [events, year, layers]);
 
   useEffect(() => {
-    const instance = map.current;
-    if (!instance) return;
-
-    markers.current.forEach(marker => marker.remove());
-    markers.current = [];
-
-    const filteredEvents = events.filter(event => event.year <= year && layers.includes(event.category));
-    const grouped = new Map<string, AtlasEvent[]>();
-    filteredEvents.forEach(event => {
-      // Agrupar apenas coordenadas idênticas; proximidade não prova que dois registros
-      // pertencem à mesma localidade ou ao mesmo ponto histórico.
-      const key = event.coordinates.join(',');
-      const group = grouped.get(key) ?? [];
-      group.push(event);
-      grouped.set(key, group);
-    });
-
-    grouped.forEach(group => {
-      const [longitude, latitude] = group[0].coordinates;
-      const hasRevolt = group.some(event => event.category === 'Revoltas');
-      const hasOngoing = group.some(event => typeof event.endYear === 'number' && event.year <= year && event.endYear >= year);
-      const allPast = group.every(event => event.year < year && !(typeof event.endYear === 'number' && event.endYear >= year));
-      const statusLabel = hasOngoing
-        ? 'inclui movimento em curso no ano selecionado'
-        : allPast
-          ? 'registros anteriores ao ano selecionado'
-          : 'inclui acontecimento do ano selecionado';
-      const element = document.createElement('button');
-      element.type = 'button';
-      element.className = 'atlasMarker ' +
-        (hasRevolt ? 'atlasMarker--revolt' : 'atlasMarker--politics') +
-        (hasOngoing ? ' atlasMarker--ongoing' : allPast ? ' atlasMarker--past' : '') +
-        (group.length > 1 ? ' atlasMarker--group' : '');
-      element.setAttribute(
-        'aria-label',
-        'Abrir ' + group.length + ' registro(s) em ' + group[0].place + '; ' + statusLabel
-      );
-      element.innerHTML = group.length > 1 ? '<span>' + group.length + '</span>' : '<span></span>';
-
-      const popupItems = group
-        .slice()
-        .sort((a, b) => a.year - b.year || a.title.localeCompare(b.title, 'pt-BR'))
-        .map(event => {
-          const isOngoing = typeof event.endYear === 'number' && event.year <= year && event.endYear >= year;
-          const isPast = event.year < year && !isOngoing;
-          const eventStatus = isOngoing
-            ? 'Movimento em curso no ano selecionado'
-            : isPast
-              ? 'Registro anterior ao ano selecionado'
-              : 'Acontecimento do ano selecionado';
-          const description = event.text
-            ? '<p class="eventPopupText">' + escapeHtml(event.text) + '</p>'
-            : '';
-          return '<article class="eventPopupItem">' +
-            '<small class="eventPopupMeta">' + escapeHtml(event.endYear ? event.year + '–' + event.endYear : String(event.year)) +
-              ' · ' + escapeHtml(event.category) + '</small>' +
-            '<strong class="eventPopupTitle">' + escapeHtml(event.title) + '</strong>' +
-            '<p class="eventPopupPlace">' + escapeHtml(event.place) + '</p>' +
-            description +
-            '<small class="eventPopupStatus">' + eventStatus + '</small>' +
-            '</article>';
-        }).join('<div class="eventPopupDivider"></div>');
-      const popupContent =
-        '<div class="eventPopup eventPopupGroup">' + popupItems +
-          '<small class="eventPopupNote">Ponto aproximado de referência da localidade; não indica extensão territorial.</small>' +
-        '</div>';
-
-      const popup = new maplibregl.Popup({ offset: 18, closeButton: true, maxWidth: '330px' })
-        .setHTML(popupContent);
-
-      markers.current.push(
-        new maplibregl.Marker({ element, anchor: 'center' })
-          .setLngLat([longitude, latitude])
-          .setPopup(popup)
-          .addTo(instance)
-      );
-    });
-  }, [events, year, layers]);
+    if (!boundaryLayerRef.current) return;
+    boundaryLayerRef.current.clearLayers();
+    if (boundaries.features.length) boundaryLayerRef.current.addData(boundaries as never);
+  }, [boundaries, year]);
 
   return (
     <div className="atlasMapRoot">
-      <div
-        ref={host}
-        className="atlasMap"
-        role="region"
-        aria-label="Mapa de referência do Brasil com acontecimentos históricos geolocalizados"
-      />
-      <div className="mapContextLabel">
-        BASE CONTEMPORÂNEA DE REFERÊNCIA · EVENTOS 1831–1840
-      </div>
-      {boundaries.features.length > 0 && (
-        <div className="historicalBoundaryMapLabel">
-          LIMITES PROVINCIAIS HISTÓRICOS · FEIÇÕES APROVADAS
-        </div>
-      )}
+      <div ref={host} className="atlasMap" role="region" aria-label="Mapa interativo do Brasil com marcadores de acontecimentos históricos" />
+      <div className="mapContextLabel">MAPA INTERATIVO · REFERÊNCIA GEOGRÁFICA ATUAL</div>
+      {tileWarning && <div className="atlasMapNotice" role="status">A base cartográfica está tentando reconectar. Os marcadores e as fichas históricas permanecem disponíveis quando o mapa termina de carregar.</div>}
+      {boundaries.features.length > 0 && <div className="historicalBoundaryMapLabel">LIMITES HISTÓRICOS · FEIÇÕES APROVADAS</div>}
     </div>
   );
 }
